@@ -1,6 +1,6 @@
 project(
   'rejmerge',
-  version: '5.47.1',
+  version: '5.48.0',
   meson_version: '>=1.2.0',
 )
 
