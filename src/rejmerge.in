@@ -473,27 +473,28 @@ main() {
 
 	# Rejmerge files.
 	REJECTED_FILES_FOUND="no"
-	# FIXME Allow for loops with find.
-	# https://www.shellcheck.net/wiki/SC2044
-	# shellcheck disable=2044
-	for _rejected_file in $(find "$_rejected_dir" ! -type d); do
+	# Package paths cannot contain newlines. Read one pathname per line
+	# without word splitting or glob expansion, and keep stdin available
+	# for the interactive menus.
+	_rejected_files=$(find "$_rejected_dir" ! -type d -print) || exit $E_GENERAL
+	while IFS= read -r _rejected_file <&3; do
+		[ -n "$_rejected_file" ] || continue
+		_installed_file="${ROOT_DIR}${_rejected_file#"$_rejected_dir"}"
 
-		# This pattern matching is intentional and correctly
-		# handles the path stripping.
-		# https://www.shellcheck.net/wiki/SC2295
-		# shellcheck disable=2295
-		_installed_file="${ROOT_DIR}${_rejected_file##$_rejected_dir}"
-
-		# IF there's no corresponding installed file, remove
-		# the rejected one.
-		if [ ! -e "$_installed_file" ]; then
-			rm -f "$_rejected_file"
+		# An obsolete protected file may exist only in the rejected tree.
+		# Never discard it merely because the original pathname is absent.
+		# A dangling installed symlink is still an installed object.
+		if [ ! -e "$_installed_file" ] && [ ! -L "$_installed_file" ]; then
+			REJECTED_FILES_FOUND="yes"
+			info "Preserving $_rejected_file (no installed counterpart: $_installed_file)"
 			continue
 		fi
 
 		# Process the file using the action function.
 		rejmerge_action "$_installed_file" "$_rejected_file"
-	done
+	done 3<<EOF
+$_rejected_files
+EOF
 
 	# Remove empty directories after all files have been
 	# processed.

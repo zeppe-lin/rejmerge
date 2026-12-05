@@ -7,7 +7,7 @@ FAKEROOT = ./rejmerge-fakeroot
 
 ##################################################################
 
-all: setup run
+all: setup run orphan
 
 setup:
 	@echo "Setting up test environment..."
@@ -21,8 +21,11 @@ run:
 	@$(REJMERGE) -c ./rejmerge.conf -r $(FAKEROOT) -n > ./test1.actual
 	@diff -u ./test1.expected ./test1.actual
 
+orphan:
+	@sh ./rejected-orphans.sh $(REJMERGE)
+
 clean:
 	@echo "Cleaning up test environment..."
 	@rm -rf $(FAKEROOT)
 
-.PHONY: all setup run clean
+.PHONY: all setup run orphan clean

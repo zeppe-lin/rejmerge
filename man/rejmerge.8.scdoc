@@ -20,8 +20,10 @@ For each rejected file, *rejmerge* shows the difference between the
 installed and rejected versions, then prompts the user to keep the
 installed file, replace it with the new version, or perform a manual
 merge.
-Rejected files without a corresponding installed file are removed
-automatically, and empty directories under the rejected-files
+Rejected files without a corresponding installed object are reported
+and preserved for manual inspection or recovery. This includes obsolete
+protected files moved by *pkgadd*(8). A dangling installed symbolic link
+is still an installed object. Empty directories under the rejected-files
 directory are cleaned up after processing.
 
 The options are as follows:
