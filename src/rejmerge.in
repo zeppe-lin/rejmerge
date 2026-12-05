@@ -366,12 +366,13 @@ rejmerge_action() {
 	fi
 
 	# Check if both files are regular files.
-	if test -f "$1" && test -f "$2"; then
+	if [ ! -L "$1" ] && [ ! -L "$2" ] && [ -f "$1" ] && [ -f "$2" ]; then
 		# Check if the file contents are identical.
 		if cmp -s "$1" "$2"; then
-			# If so, remove the rejected file as it's a
-			# duplicate.
-			rm -f "$2"
+			# A dry run must not change the rejected tree.
+			if [ "$DRY_RUN" = 0 ]; then
+				rm -f "$2"
+			fi
 		else
 			REJECTED_FILES_FOUND="yes"
 			diff_menu "$1" "$2"
@@ -496,13 +497,14 @@ main() {
 $_rejected_files
 EOF
 
-	# Remove empty directories after all files have been
-	# processed.
-	find "$_rejected_dir" -depth -type d | while read -r _dir; do
-		if [ "$_dir" != "$_rejected_dir" ]; then
-			rmdir "$_dir" >/dev/null 2>&1
-		fi
-	done
+	# Remove empty directories only during a real merge.
+	if [ "$DRY_RUN" = 0 ]; then
+		find "$_rejected_dir" -depth -type d | while IFS= read -r _dir; do
+			if [ "$_dir" != "$_rejected_dir" ]; then
+				rmdir "$_dir" >/dev/null 2>&1
+			fi
+		done
+	fi
 
 	# If no rejected files were found or processed, print a
 	# message.
