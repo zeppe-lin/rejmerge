@@ -1,0 +1,54 @@
+name: Build CI
+
+on:
+  push:
+    branches: [ "master" ]
+    paths: &paths
+      - "meson.build"
+      - "meson.options"
+      - "src/**"
+      - "man/**"
+      - "completion/**"
+      - "tests/**"
+      - ".github/**"
+
+  pull_request:
+    branches: [ "master" ]
+    paths: *paths
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y meson ninja-build scdoc file
+
+      - name: Configure rejmerge
+        run: |
+          meson setup build \
+            --prefix=/usr \
+            --sysconfdir=/etc \
+            --sharedstatedir=/var/lib \
+            -D bashcomp=true
+
+      - name: Build rejmerge
+        run: meson compile -C build
+
+      - name: Run rejmerge tests
+        run: meson test -C build --print-errorlogs
+
+      - name: Install rejmerge to staging
+        run: |
+          DESTDIR="$PWD/stage" meson install -C build --no-rebuild
+          test -x stage/usr/sbin/rejmerge
+          test -f stage/usr/share/man/man5/rejmerge.conf.5
+          test -f stage/usr/share/man/man8/rejmerge.8
+          test -f stage/usr/share/bash-completion/completions/rejmerge
+          stage/usr/sbin/rejmerge --version
+
+      - name: Run privileged regressions
+        run: sudo meson test -C build --no-rebuild --print-errorlogs

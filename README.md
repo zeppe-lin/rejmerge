@@ -26,8 +26,9 @@ REQUIREMENTS
 
 Build-time
 ----------
-  * POSIX `sh(1p)`, `make(1p)`, and "mandatory utilities"
-  * `scdoc(1)` to generate manual pages
+  * Meson 1.2.0 or later and Ninja
+  * `scdoc(1)` to generate manual pages (optional)
+  * POSIX `sh(1p)` and runtime utilities to run regression tests
 
 Runtime
 -------
@@ -37,6 +38,7 @@ Runtime
     * Apply `extra/suckless_sbase.patch` for `sbase` support
   * GNU `diff(1)` from `diffutils`
   * GNU `getopt(1)` from `util-linux`
+  * `file(1)` for non-regular object diagnostics
   * `mktemp(1)` (provided by BSD, GNU `coreutils`, or suckless
     `sbase`; not yet part of POSIX)
 
@@ -48,11 +50,19 @@ INSTALLATION
 To install:
 
 ```sh
-# as root
-make install
+meson setup build --prefix=/usr --sysconfdir=/etc \
+    --sharedstatedir=/var/lib -D bashcomp=true
+meson compile -C build
+meson test -C build --print-errorlogs
+# as root, only when ready to install
+meson install -C build
 ```
 
-Configuration parameters are defined in `config.mk`.  
+Use `-D manpages=false` to omit manuals, `-D tests=disabled` to omit
+regression tests, and `-D bashcompdir=...` to override the completion
+installation directory. `DESTDIR` is supported for staged installation.
+The sample configuration in `extra/` is not installed automatically.
+
 For `sbase`/`ubase` support, see `extra/suckless_sbase.patch`.
 
 ---

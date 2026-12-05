@@ -1,4 +1,4 @@
-REJMERGE(8)
+REJMERGE(8) "@PACKAGE_STRING@"
 
 # NAME
 
@@ -13,7 +13,7 @@ rejmerge - merge files rejected during package upgrades
 The *rejmerge* utility inspects and merges files that were rejected
 by *pkgadd*(8) during package upgrades, according to the rules in
 *pkgadd.conf*(5).
-Rejected files are placed under _/var/lib/pkg/rejected_ until they are
+Rejected files are placed under _@SHAREDSTATEDIR@/pkg/rejected_ until they are
 merged or removed.
 
 For each rejected file, *rejmerge* shows the difference between the
@@ -24,20 +24,20 @@ Rejected files without a corresponding installed object are reported
 and preserved for manual inspection or recovery. This includes obsolete
 protected files moved by *pkgadd*(8). A dangling installed symbolic link
 is still an installed object. Empty directories under the rejected-files
-directory are cleaned up after processing.
+directory are cleaned up after processing, except in dry-run mode.
 
 The options are as follows:
 
 *-c* _config-file_, *--config*=_config-file_
 	Use an alternate configuration file.
 
-	Default: _/etc/rejmerge.conf_.
+	Default: _@SYSCONFDIR@/rejmerge.conf_.
 
 *-r* _root-dir_, *--root*=_root-dir_
 	Use an alternate root directory.
 	The installed tree is read from and written under _root-dir_,
 	and rejected files are read from
-	_root-dir/var/lib/pkg/rejected_.
+	_root-dir@SHAREDSTATEDIR@/pkg/rejected_.
 	Useful for operating on a chroot or alternate root.
 
 	Default: */*.
@@ -71,10 +71,10 @@ These variables may also be set in *rejmerge.conf*(5).
 
 # FILES
 
-_/etc/rejmerge.conf_
+_@SYSCONFDIR@/rejmerge.conf_
 	Configuration file.
 
-_/var/lib/pkg/rejected/_
+_@SHAREDSTATEDIR@/pkg/rejected/_
 	Directory containing rejected files.
 
 # EXIT STATUS
@@ -126,5 +126,10 @@ The *-n* option allows non-root users to view differences, but
 rejected files may have restrictive permissions (e.g., 0400) that
 prevent access.
 In such cases, run *rejmerge -n* as root if necessary.
+
+# REPORTING BUGS
+
+Report bugs to: @PACKAGE_BUGREPORT@++
+Project homepage: @PACKAGE_URL@
 
 ; vim: ft=scdoc cc=72 tw=70

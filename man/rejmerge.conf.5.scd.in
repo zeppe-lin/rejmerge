@@ -1,4 +1,4 @@
-REJMERGE.CONF(5)
+REJMERGE.CONF(5) "@PACKAGE_STRING@"
 
 # NAME
 
@@ -6,7 +6,7 @@ rejmerge.conf - configuration file for rejmerge
 
 # SYNOPSIS
 
-*/etc/rejmerge.conf*
+*@SYSCONFDIR@/rejmerge.conf*
 
 # DESCRIPTION
 
@@ -79,7 +79,7 @@ The following variables are recognized for customizing the
 
 # FILES
 
-_/etc/rejmerge.conf_
+_@SYSCONFDIR@/rejmerge.conf_
 	Default configuration file.
 
 # EXAMPLES
@@ -89,7 +89,7 @@ with common configurations.
 
 ```
 #
-# /etc/rejmerge.conf: configuration for rejmerge(8)
+# @SYSCONFDIR@/rejmerge.conf: configuration for rejmerge(8)
 #
 
 # Use diff(1) to produce side-by-side output when comparing files.
@@ -140,5 +140,10 @@ display.
 For reliable results, packages should be built with *pkgmk*(8) and
 installed with *pkgadd*(8) so that rejected files are tracked
 correctly.
+
+# REPORTING BUGS
+
+Report bugs to: @PACKAGE_BUGREPORT@++
+Project homepage: @PACKAGE_URL@
 
 ; vim: ft=scdoc cc=72 tw=70

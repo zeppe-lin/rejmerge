@@ -408,7 +408,7 @@ EOF
 
 # print_version - Print the script's version number.
 print_version() {
-	echo "rejmerge @VERSION@" # Placeholder for version string.
+	echo "@PACKAGE_STRING@"
 }
 
 # parse_options - Parse command-line options using `getopt` and set
@@ -455,7 +455,7 @@ main() {
 		. "$CONFIG_FILE"
 	fi
 
-	_rejected_dir="${ROOT_DIR}/var/lib/pkg/rejected"
+	_rejected_dir="${ROOT_DIR}@SHAREDSTATEDIR@/pkg/rejected"
 
 	# Check if the rejected files directory exists.
 	if [ ! -d "$_rejected_dir" ]; then
@@ -542,7 +542,7 @@ DRY_RUN=0
 ROOT_DIR=""
 
 # Configuration file.
-CONFIG_FILE=/etc/rejmerge.conf
+CONFIG_FILE="@SYSCONFDIR@/rejmerge.conf"
 
 ######################################################################
 # Section: Script execution                                          #
